@@ -17,7 +17,10 @@
 
 // Your webhook secret key (set this in your Git provider's webhook settings)
 // For GitHub: Repository Settings > Webhooks > Secret
-$secret_key = 'Aeternus'; // Change this to a strong, random string
+// It is read from nr8iv-secrets.php, one folder above the site, so it never reaches GitHub.
+$secrets_file = dirname(__DIR__) . '/nr8iv-secrets.php';
+$secrets = is_file($secrets_file) ? require $secrets_file : [];
+$secret_key = $secrets['deploy_secret'] ?? '';
 
 // Branch to deploy (usually 'main' or 'master')
 $branch = 'main';
@@ -123,8 +126,8 @@ if (empty($payload)) {
     die('Empty payload');
 }
 
-// Verify signature if secret is set
-if ($secret_key !== 'YOUR_SECRET_KEY_HERE' && !empty($secret_key)) {
+// Only signed requests may deploy
+if (!empty($secret_key)) {
     // Try GitHub signature format first
     $signature = $_SERVER['HTTP_X_HUB_SIGNATURE_256'] ?? $_SERVER['HTTP_X_HUB_SIGNATURE'] ?? '';
     
@@ -150,13 +153,14 @@ if ($secret_key !== 'YOUR_SECRET_KEY_HERE' && !empty($secret_key)) {
         }
         deploy_log('GitLab token verified successfully');
     } else {
-        deploy_log('WARNING: No signature/token provided, but secret is configured');
-        // You can choose to reject or allow this
-        // http_response_code(403);
-        // die('Signature required');
+        deploy_log('ERROR: No signature/token provided');
+        http_response_code(403);
+        die('Signature required');
     }
 } else {
-    deploy_log('WARNING: No secret key configured - webhook is not secured!');
+    deploy_log('ERROR: No deploy_secret in nr8iv-secrets.php, so nothing was deployed');
+    http_response_code(403);
+    die('Deployment is not configured');
 }
 
 // Parse the payload
