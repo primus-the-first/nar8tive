@@ -1,5 +1,5 @@
-# Email Configuration (contains sensitive credentials)
-#email_config.php
+# Passwords (this file belongs one folder above the site, never in the repository)
+nr8iv-secrets.php
 
 # Environment files
 .env

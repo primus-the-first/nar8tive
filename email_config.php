@@ -2,9 +2,19 @@
 /**
  * Email Configuration File
  * 
- * IMPORTANT: Keep this file secure and DO NOT commit to public repositories.
- * Add 'email_config.php' to your .gitignore file.
+ * This file is public on GitHub, so NEVER type a password in it.
+ * The mail password is read from nr8iv-secrets.php, one folder above the site
+ * (on the server: next to public_html, not inside it). That file holds:
+ *
+ *   <?php
+ *   return [
+ *       'smtp_password' => 'the app password',
+ *       'deploy_secret' => 'the GitHub webhook secret, only if you use deploy.php',
+ *   ];
  */
+
+$secrets_file = dirname(__DIR__) . '/nr8iv-secrets.php';
+$secrets = is_file($secrets_file) ? require $secrets_file : [];
 
 return [
     // ==============================================
@@ -35,10 +45,9 @@ return [
     // SMTP Username (your email address)
     'smtp_username' => 'anthonybonney13@gmail.com',
     
-    // SMTP Password or App Password
-    // For Gmail: Use an App Password (https://myaccount.google.com/apppasswords)
-    // For other providers: Use your regular password or API key
-    'smtp_password' => 'vlspxydvohrcoamt',
+    // SMTP password: comes from nr8iv-secrets.php (see the top of this file).
+    // Google shows app passwords with spaces, so spaces are removed here.
+    'smtp_password' => str_replace(' ', '', $secrets['smtp_password'] ?? ''),
     
     // ==============================================
     // FROM EMAIL SETTINGS
@@ -319,7 +328,7 @@ return [
  * 1. GMAIL SETUP:
  *    - Go to https://myaccount.google.com/apppasswords
  *    - Create an App Password for "Mail"
- *    - Use that password in 'smtp_password' field
+ *    - Put that password in nr8iv-secrets.php, never in this file
  *    - Set smtp_host to 'smtp.gmail.com'
  *    - Set smtp_port to 587
  *    - Set smtp_encryption to 'tls'
@@ -329,7 +338,7 @@ return [
  *    - Generate an API key
  *    - Set smtp_host to 'smtp.sendgrid.net'
  *    - Set smtp_username to 'apikey'
- *    - Set smtp_password to your API key
+ *    - Put your API key in nr8iv-secrets.php as smtp_password
  *    - Set smtp_port to 587
  *    - Set smtp_encryption to 'tls'
  * 
@@ -338,7 +347,7 @@ return [
  *    - Get your SMTP credentials from the domain settings
  *    - Set smtp_host to 'smtp.mailgun.org'
  *    - Set smtp_username to your Mailgun SMTP username
- *    - Set smtp_password to your Mailgun SMTP password
+ *    - Put your Mailgun SMTP password in nr8iv-secrets.php as smtp_password
  *    - Set smtp_port to 587
  *    - Set smtp_encryption to 'tls'
  * 
